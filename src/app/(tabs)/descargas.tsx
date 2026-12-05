@@ -1,7 +1,6 @@
- 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 
 import {
   ActivityIndicator,
@@ -11,25 +10,32 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from "react-native";
 
-import { Colores } from '../../constants/colores';
-import { rutas } from '../../data';
+import { Colores } from "../../constants/colores";
+import { rutas } from "../../data";
 
-import BannerSinConexion from '../../components/BannerSinConexion';
+import BannerSinConexion from "../../components/BannerSinConexion";
+import DescargasOffline from "../../components/DescargasOffline"; // NUEVO
+import SinConexion from "../../components/SinConexion"; // NUEVO
+import { usePremium } from "../../context/PremiumContext"; // NUEVO
+import { useModoOffline } from "../../hooks/useModoOffline"; // NUEVO
 
 import {
   descargarRuta,
   eliminarDescarga,
   listarDescargas,
   obtenerContenidoDescargado,
-} from '../../services/descargas';
+} from "../../services/descargas";
 
-import type { ContenidoRutaDescargada } from '../../services/descargas';
+import type { ContenidoRutaDescargada } from "../../services/descargas";
 
-const CLAVE_DESBLOQUEADOS = 'desbloqueados';
+const CLAVE_DESBLOQUEADOS = "desbloqueados";
 
-export default function DescargasScreen() {
+// Pantalla original (con internet). Antes se llamaba DescargasScreen.
+function DescargasEnLinea() {
+  const { esPremium } = usePremium(); // NUEVO: premium desbloquea todas las rutas
+
   const [descargadas, setDescargadas] = useState<number[]>([]);
   const [desbloqueados, setDesbloqueados] = useState<string[]>([]);
 
@@ -43,7 +49,7 @@ export default function DescargasScreen() {
   >({});
 
   const [cargandoContenidoId, setCargandoContenidoId] = useState<number | null>(
-    null
+    null,
   );
 
   const [mensajes, setMensajes] = useState<Record<number, string>>({});
@@ -70,7 +76,7 @@ export default function DescargasScreen() {
 
               if (
                 Array.isArray(datos) &&
-                datos.every((id) => typeof id === 'string')
+                datos.every((id) => typeof id === "string")
               ) {
                 listaDesbloqueados = datos;
               }
@@ -86,7 +92,7 @@ export default function DescargasScreen() {
         } catch {
           if (activa) {
             setMensajes({
-              0: 'No se pudo recuperar el estado de las descargas.',
+              0: "No se pudo recuperar el estado de las descargas.",
             });
           }
         } finally {
@@ -101,19 +107,20 @@ export default function DescargasScreen() {
       return () => {
         activa = false;
       };
-    }, [])
+    }, []),
   );
 
   // Descargar una ruta.
   async function manejarDescarga(ruta: (typeof rutas)[number]) {
     const bloqueada =
       ruta.premium &&
+      !esPremium && // NUEVO
       !desbloqueados.includes(`ruta-${ruta.id}`);
 
     if (bloqueada) {
       setMensajes((actuales) => ({
         ...actuales,
-        [ruta.id]: 'Debes desbloquear esta ruta premium antes de descargarla.',
+        [ruta.id]: "Debes desbloquear esta ruta premium antes de descargarla.",
       }));
       return;
     }
@@ -122,7 +129,7 @@ export default function DescargasScreen() {
 
     setMensajes((actuales) => ({
       ...actuales,
-      [ruta.id]: '',
+      [ruta.id]: "",
     }));
 
     try {
@@ -134,7 +141,7 @@ export default function DescargasScreen() {
 
       setMensajes((actuales) => ({
         ...actuales,
-        [ruta.id]: 'Ruta descargada correctamente.',
+        [ruta.id]: "Ruta descargada correctamente.",
       }));
     } catch (error) {
       setMensajes((actuales) => ({
@@ -142,7 +149,7 @@ export default function DescargasScreen() {
         [ruta.id]:
           error instanceof Error
             ? error.message
-            : 'No se pudo descargar la ruta.',
+            : "No se pudo descargar la ruta.",
       }));
     } finally {
       setProcesandoId(null);
@@ -172,12 +179,12 @@ export default function DescargasScreen() {
 
       setMensajes((actuales) => ({
         ...actuales,
-        [rutaId]: 'Descarga eliminada correctamente.',
+        [rutaId]: "Descarga eliminada correctamente.",
       }));
     } catch {
       setMensajes((actuales) => ({
         ...actuales,
-        [rutaId]: 'No se pudo eliminar la descarga.',
+        [rutaId]: "No se pudo eliminar la descarga.",
       }));
     } finally {
       setProcesandoId(null);
@@ -210,13 +217,13 @@ export default function DescargasScreen() {
       if (!contenido) {
         setMensajes((actuales) => ({
           ...actuales,
-          [rutaId]: 'No se encontró el contenido guardado.',
+          [rutaId]: "No se encontró el contenido guardado.",
         }));
       }
     } catch {
       setMensajes((actuales) => ({
         ...actuales,
-        [rutaId]: 'No se pudo leer el contenido descargado.',
+        [rutaId]: "No se pudo leer el contenido descargado.",
       }));
     } finally {
       setCargandoContenidoId(null);
@@ -228,9 +235,7 @@ export default function DescargasScreen() {
       style={styles.contenedor}
       contentContainerStyle={styles.contenido}
     >
-      <Text style={styles.titulo}>
-        Mis descargas
-      </Text>
+      <Text style={styles.titulo}>Mis descargas</Text>
 
       <Text style={styles.subtitulo}>
         Guarda tus rutas para consultarlas sin Internet.
@@ -246,24 +251,18 @@ export default function DescargasScreen() {
 
       {cargando ? (
         <View style={styles.cargando}>
-          <ActivityIndicator
-            size="large"
-            color={Colores.primario}
-          />
-          <Text style={styles.textoSecundario}>
-            Cargando descargas...
-          </Text>
+          <ActivityIndicator size="large" color={Colores.primario} />
+          <Text style={styles.textoSecundario}>Cargando descargas...</Text>
         </View>
       ) : rutas.length === 0 ? (
-        <Text style={styles.textoVacio}>
-          No hay rutas disponibles.
-        </Text>
+        <Text style={styles.textoVacio}>No hay rutas disponibles.</Text>
       ) : (
         rutas.map((ruta) => {
           const descargada = descargadas.includes(ruta.id);
 
           const bloqueada =
             ruta.premium &&
+            !esPremium && // NUEVO
             !desbloqueados.includes(`ruta-${ruta.id}`);
 
           const expandida = rutaExpandida === ruta.id;
@@ -272,16 +271,11 @@ export default function DescargasScreen() {
 
           return (
             <View key={ruta.id} style={styles.tarjeta}>
-
               <View style={styles.cabecera}>
                 <View style={styles.informacion}>
-                  <Text style={styles.nombre}>
-                    {ruta.nombre}
-                  </Text>
+                  <Text style={styles.nombre}>{ruta.nombre}</Text>
 
-                  <Text style={styles.descripcion}>
-                    {ruta.descripcion}
-                  </Text>
+                  <Text style={styles.descripcion}>{ruta.descripcion}</Text>
 
                   <Text style={styles.detalle}>
                     Duración: {ruta.duracionMin} minutos
@@ -301,7 +295,7 @@ export default function DescargasScreen() {
                   ]}
                 >
                   <Text style={styles.textoEtiqueta}>
-                    {ruta.premium ? 'PREMIUM' : 'GRATUITA'}
+                    {ruta.premium ? "PREMIUM" : "GRATUITA"}
                   </Text>
                 </View>
               </View>
@@ -318,15 +312,14 @@ export default function DescargasScreen() {
               >
                 <Text style={styles.textoEstado}>
                   {descargada
-                    ? 'Descargada'
+                    ? "Descargada"
                     : bloqueada
-                      ? 'Pendiente de desbloqueo'
-                      : 'Disponible para descargar'}
+                      ? "Pendiente de desbloqueo"
+                      : "Disponible para descargar"}
                 </Text>
               </View>
 
               <View style={styles.botones}>
-
                 <Pressable
                   style={[
                     styles.botonDescargar,
@@ -334,21 +327,18 @@ export default function DescargasScreen() {
                       styles.botonDeshabilitado,
                   ]}
                   disabled={
-                    descargada ||
-                    bloqueada ||
-                    procesandoId !== null ||
-                    cargando
+                    descargada || bloqueada || procesandoId !== null || cargando
                   }
                   onPress={() => manejarDescarga(ruta)}
                 >
                   <Text style={styles.textoBoton}>
                     {procesandoId === ruta.id
-                      ? 'Procesando...'
+                      ? "Procesando..."
                       : descargada
-                        ? 'Descargada'
+                        ? "Descargada"
                         : bloqueada
-                          ? 'Bloqueada'
-                          : 'Descargar'}
+                          ? "Bloqueada"
+                          : "Descargar"}
                   </Text>
                 </Pressable>
 
@@ -356,18 +346,14 @@ export default function DescargasScreen() {
                   <Pressable
                     style={[
                       styles.botonEliminar,
-                      procesandoId !== null &&
-                        styles.botonDeshabilitado,
+                      procesandoId !== null && styles.botonDeshabilitado,
                     ]}
                     disabled={procesandoId !== null}
                     onPress={() => manejarEliminacion(ruta.id)}
                   >
-                    <Text style={styles.textoBotonEliminar}>
-                      Eliminar
-                    </Text>
+                    <Text style={styles.textoBotonEliminar}>Eliminar</Text>
                   </Pressable>
                 )}
-
               </View>
 
               {bloqueada && !descargada && (
@@ -383,32 +369,26 @@ export default function DescargasScreen() {
                 >
                   <Text style={styles.textoContenido}>
                     {expandida
-                      ? 'Ocultar contenido'
-                      : 'Ver contenido sin conexión'}
+                      ? "Ocultar contenido"
+                      : "Ver contenido sin conexión"}
                   </Text>
                 </Pressable>
               )}
 
               {expandida && (
                 <View style={styles.contenidoOffline}>
-
                   {cargandoContenidoId === ruta.id ? (
                     <ActivityIndicator color={Colores.primario} />
                   ) : contenido ? (
                     contenido.lugares.map((lugar) => (
-                      <View
-                        key={lugar.id}
-                        style={styles.tarjetaLugar}
-                      >
+                      <View key={lugar.id} style={styles.tarjetaLugar}>
                         <Image
                           source={{ uri: lugar.imagen }}
                           style={styles.imagen}
                           resizeMode="cover"
                         />
 
-                        <Text style={styles.nombreLugar}>
-                          {lugar.nombre}
-                        </Text>
+                        <Text style={styles.nombreLugar}>{lugar.nombre}</Text>
 
                         <Text style={styles.categoria}>
                           {lugar.categoria} · {lugar.ciudad}
@@ -447,33 +427,39 @@ export default function DescargasScreen() {
                       No se pudo recuperar el contenido guardado.
                     </Text>
                   )}
-
                 </View>
               )}
 
               {mensajes[ruta.id] ? (
-                <Text style={styles.mensaje}>
-                  {mensajes[ruta.id]}
-                </Text>
+                <Text style={styles.mensaje}>{mensajes[ruta.id]}</Text>
               ) : null}
-
             </View>
           );
         })
       )}
 
-      {mensajes[0] ? (
-        <Text style={styles.mensaje}>
-          {mensajes[0]}
-        </Text>
-      ) : null}
-
+      {mensajes[0] ? <Text style={styles.mensaje}>{mensajes[0]}</Text> : null}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+// NUEVO: elige qué mostrar según premium y conexión
+export default function DescargasScreen() {
+  const { modoOffline, bloqueado, cargando } = useModoOffline();
 
+  if (cargando) {
+    return (
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+        <ActivityIndicator size="large" color={Colores.primario} />
+      </View>
+    );
+  }
+  if (bloqueado) return <SinConexion />;
+  if (modoOffline) return <DescargasOffline />;
+  return <DescargasEnLinea />;
+}
+
+const styles = StyleSheet.create({
   contenedor: {
     flex: 1,
     backgroundColor: Colores.fondo,
@@ -486,7 +472,7 @@ const styles = StyleSheet.create({
 
   titulo: {
     fontSize: 25,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: Colores.texto,
     marginTop: 10,
   },
@@ -509,13 +495,13 @@ const styles = StyleSheet.create({
 
   resumenTexto: {
     fontSize: 15,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: Colores.primario,
   },
 
   cargando: {
     padding: 30,
-    alignItems: 'center',
+    alignItems: "center",
     gap: 10,
   },
 
@@ -529,9 +515,9 @@ const styles = StyleSheet.create({
   },
 
   cabecera: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
     gap: 10,
   },
 
@@ -541,7 +527,7 @@ const styles = StyleSheet.create({
 
   nombre: {
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: Colores.texto,
   },
 
@@ -564,16 +550,16 @@ const styles = StyleSheet.create({
   },
 
   etiquetaPremium: {
-    backgroundColor: '#FFF0D9',
+    backgroundColor: "#FFF0D9",
   },
 
   etiquetaGratis: {
-    backgroundColor: '#DDF3E8',
+    backgroundColor: "#DDF3E8",
   },
 
   textoEtiqueta: {
     fontSize: 10,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: Colores.texto,
   },
 
@@ -584,25 +570,25 @@ const styles = StyleSheet.create({
   },
 
   estadoDescargada: {
-    backgroundColor: '#DDF3E8',
+    backgroundColor: "#DDF3E8",
   },
 
   estadoBloqueada: {
-    backgroundColor: '#FFF0D9',
+    backgroundColor: "#FFF0D9",
   },
 
   estadoDisponible: {
-    backgroundColor: '#E5F2F3',
+    backgroundColor: "#E5F2F3",
   },
 
   textoEstado: {
     fontSize: 13,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: Colores.texto,
   },
 
   botones: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
     marginTop: 14,
   },
@@ -612,14 +598,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colores.primario,
     padding: 12,
     borderRadius: 9,
-    alignItems: 'center',
+    alignItems: "center",
   },
 
   botonEliminar: {
-    backgroundColor: '#FCE8E8',
+    backgroundColor: "#FCE8E8",
     padding: 12,
     borderRadius: 9,
-    alignItems: 'center',
+    alignItems: "center",
   },
 
   botonDeshabilitado: {
@@ -627,32 +613,32 @@ const styles = StyleSheet.create({
   },
 
   textoBoton: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
 
   textoBotonEliminar: {
-    color: '#C62828',
+    color: "#C62828",
     fontSize: 13,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
 
   avisoPremium: {
-    color: '#A56A16',
+    color: "#A56A16",
     fontSize: 12,
     marginTop: 10,
   },
 
   botonContenido: {
     padding: 12,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 8,
   },
 
   textoContenido: {
     color: Colores.primario,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     fontSize: 14,
   },
 
@@ -668,14 +654,14 @@ const styles = StyleSheet.create({
   },
 
   imagen: {
-    width: '100%',
+    width: "100%",
     height: 180,
     borderRadius: 10,
   },
 
   nombreLugar: {
     fontSize: 17,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: Colores.texto,
     marginTop: 10,
   },
@@ -700,7 +686,7 @@ const styles = StyleSheet.create({
   },
 
   imagenGaleria: {
-    width: '100%',
+    width: "100%",
     height: 150,
     borderRadius: 9,
     marginTop: 10,
@@ -719,8 +705,7 @@ const styles = StyleSheet.create({
 
   textoVacio: {
     color: Colores.textoSuave,
-    textAlign: 'center',
+    textAlign: "center",
     padding: 25,
   },
-
 });

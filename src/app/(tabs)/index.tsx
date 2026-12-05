@@ -1,41 +1,40 @@
-import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
 import {
   FlatList,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from "react-native";
 
-import { LugarCard } from '../../components/LugarCard';
-import { Colores } from '../../constants/colores';
-import { lugares } from '../../data';
-import { Categoria } from '../../types/lugar';
+import BannerOffline from "../../components/BannerOffline"; // NUEVO
+import ImagenOffline from "../../components/ImagenOffline"; // NUEVO
+import { LugarCard } from "../../components/LugarCard";
+import { Colores } from "../../constants/colores";
+import { lugares } from "../../data";
+import { IMAGENES_BANNER_AYACUCHO } from "../../data/bannerInicio"; // NUEVO
+import { useModoOffline } from "../../hooks/useModoOffline"; // NUEVO
+import { Categoria } from "../../types/lugar";
 
-const CATEGORIAS: ('Todas' | Categoria)[] = [
-  'Todas',
-  'Historia',
-  'Naturaleza',
-  'Cultura',
-  'Gastronomía',
-  'Aventura',
-];
-
-const IMAGENES_BANNER_AYACUCHO = [
-  'https://portal.andina.pe/EDPfotografia3/Thumbnail/2024/04/24/001058672W.webp',
-  'https://images.trvl-media.com/place/6116980/c31aafd0-930b-4a25-954d-6565a8f89b4a.jpg',
-  'https://comunicaciones.congreso.gob.pe/wpuploads/2025/03/post-de-corredor-turistico-de-ayacucho.jpg',
-  'https://larepublica.cronosmedia.glr.pe/original/2019/03/20/60563f5cd806221c2f1555d8.jpg',
+const CATEGORIAS: ("Todas" | Categoria)[] = [
+  "Todas",
+  "Historia",
+  "Naturaleza",
+  "Cultura",
+  "Gastronomía",
+  "Aventura",
 ];
 
 export default function InicioScreen() {
   const router = useRouter();
-  const [busqueda, setBusqueda] = useState('');
-  const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<'Todas' | Categoria>('Todas');
+  const { modoOffline } = useModoOffline(); // NUEVO
+  const [busqueda, setBusqueda] = useState("");
+  const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<
+    "Todas" | Categoria
+  >("Todas");
   const [indiceBanner, setIndiceBanner] = useState(0);
 
   useEffect(() => {
@@ -48,10 +47,11 @@ export default function InicioScreen() {
   const lugaresFiltrados = useMemo(() => {
     return lugares.filter((lugar) => {
       const coincideCategoria =
-        categoriaSeleccionada === 'Todas' || lugar.categoria === categoriaSeleccionada;
+        categoriaSeleccionada === "Todas" ||
+        lugar.categoria === categoriaSeleccionada;
       const texto = busqueda.trim().toLowerCase();
       const coincideTexto =
-        texto === '' ||
+        texto === "" ||
         lugar.nombre.toLowerCase().includes(texto) ||
         lugar.ciudad.toLowerCase().includes(texto);
       return coincideCategoria && coincideTexto;
@@ -60,6 +60,9 @@ export default function InicioScreen() {
 
   return (
     <View style={styles.contenedor}>
+      {/* NUEVO: aviso discreto cuando el modo offline está activo */}
+      {modoOffline && <BannerOffline />}
+
       <FlatList
         data={lugaresFiltrados}
         keyExtractor={(item) => item.id.toString()}
@@ -68,14 +71,17 @@ export default function InicioScreen() {
         ListHeaderComponent={
           <View style={styles.encabezado}>
             <View style={styles.contenedorBanner}>
-              <Image
-                source={{ uri: IMAGENES_BANNER_AYACUCHO[indiceBanner] }}
+              {/* NUEVO: usa la copia local si existe; si no, un placeholder */}
+              <ImagenOffline
+                uri={IMAGENES_BANNER_AYACUCHO[indiceBanner]}
                 style={styles.bannerPlaza}
                 resizeMode="cover"
               />
               <View style={styles.pieBanner}>
                 <View style={styles.etiquetaBanner}>
-                  <Text style={styles.textoBanner}>Plaza Mayor • Huamanga, Ayacucho</Text>
+                  <Text style={styles.textoBanner}>
+                    Plaza Mayor • Huamanga, Ayacucho
+                  </Text>
                 </View>
                 <View style={styles.indicadores}>
                   {IMAGENES_BANNER_AYACUCHO.map((_, idx) => (
@@ -116,9 +122,19 @@ export default function InicioScreen() {
                   <Pressable
                     key={cat}
                     onPress={() => setCategoriaSeleccionada(cat)}
-                    style={[styles.chipCategoria, activa && styles.chipCategoriaActiva]}
+                    style={[
+                      styles.chipCategoria,
+                      activa && styles.chipCategoriaActiva,
+                    ]}
                   >
-                    <Text style={[styles.textoChip, activa && styles.textoChipActiva]}>{cat}</Text>
+                    <Text
+                      style={[
+                        styles.textoChip,
+                        activa && styles.textoChipActiva,
+                      ]}
+                    >
+                      {cat}
+                    </Text>
                   </Pressable>
                 );
               })}
@@ -155,41 +171,41 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   contenedorBanner: {
-    position: 'relative',
+    position: "relative",
     borderRadius: 14,
-    overflow: 'hidden',
+    overflow: "hidden",
     marginBottom: 14,
     backgroundColor: Colores.borde,
     elevation: 2,
   },
   bannerPlaza: {
-    width: '100%',
+    width: "100%",
     height: 165,
   },
   pieBanner: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 8,
     left: 10,
     right: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   etiquetaBanner: {
-    backgroundColor: 'rgba(14, 124, 134, 0.9)',
+    backgroundColor: "rgba(14, 124, 134, 0.9)",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
   },
   textoBanner: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   indicadores: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 5,
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    backgroundColor: "rgba(0, 0, 0, 0.35)",
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 12,
@@ -198,15 +214,15 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
+    backgroundColor: "rgba(255, 255, 255, 0.5)",
   },
   puntoActivo: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     width: 14,
   },
   titulo: {
     fontSize: 24,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: Colores.texto,
   },
   subtitulo: {
@@ -244,19 +260,19 @@ const styles = StyleSheet.create({
   },
   textoChip: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: "600",
     color: Colores.textoSuave,
   },
   textoChipActiva: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
   },
   vacio: {
     padding: 32,
-    alignItems: 'center',
+    alignItems: "center",
   },
   textoVacio: {
     fontSize: 15,
     color: Colores.textoSuave,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });
