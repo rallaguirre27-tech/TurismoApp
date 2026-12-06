@@ -2,41 +2,137 @@
   {
     "id": "ruta-2",
     "tipo": "ruta",
-    "titulo": "Ruta completa (ejemplo)",
-    "descripcion": "Desbloquea la ruta extendida con sus 3 paradas.",
-    "precio": 2.0,
-    "rutaId": 2
+    "titulo": "Pack Ruta Completa Wari + Quinua + Pampa de Ayacucho",
+    "descripcion": "Mapa topográfico GPS offline de alta precisión con puntos de descanso, miradores y alertas de altitud y clima en ruta.",
+    "precio": 4.9,
+    "rutaId": 2,
+    "etiqueta": "Offline GPS",
+    "tamanoMB": 34.5,
+    "duracion": "4h 30 min • 3 paradas",
+    "beneficios": [
+      "Mapa topográfico GPS sin señal hasta 3,396 m s. n. m.",
+      "Puntos de descanso, miradores y paradas de transporte verificadas",
+      "Alertas de altitud (soroche) y clima cambiante en Quinua"
+    ]
   },
   {
     "id": "audio-1",
     "tipo": "audioguia",
-    "titulo": "Audioguía del Complejo Arqueológico Wari",
-    "descripcion": "Conoce la historia de la antigua cultura Wari.",
-    "precio": 2.0,
-    "lugarId": 1
+    "titulo": "Audioguía Inmersiva 3D: Imperio Wari",
+    "descripcion": "Narración cultural en Español, Quechua e Inglés con ambientación sonora andina por el Complejo Arqueológico Wari.",
+    "precio": 3.9,
+    "lugarId": 1,
+    "audioUrl": "",
+    "etiqueta": "Audio 3D",
+    "tamanoMB": 28.4,
+    "duracion": "32 min • 8 capítulos",
+    "idiomas": ["Español", "Quechua", "Inglés"],
+    "beneficios": [
+      "Narración cultural disponible en Español, Quechua e Inglés",
+      "Ambientación sonora andina con instrumentos tradicionales",
+      "Reproducción 100% sin conexión dentro del Complejo Arqueológico Wari"
+    ]
   },
   {
     "id": "audio-2",
     "tipo": "audioguia",
-    "titulo": "Audioguía de la Pampa de Ayacucho",
-    "descripcion": "Descubre el escenario de la Batalla de Ayacucho.",
-    "precio": 2.0,
-    "lugarId": 2
+    "titulo": "Audioguía Batalla de Ayacucho (Pampa de Quinua)",
+    "descripcion": "Relato histórico dramatizado paso a paso del 9 de diciembre de 1824 en el Santuario Histórico de la Pampa de Ayacucho.",
+    "precio": 3.9,
+    "lugarId": 2,
+    "audioUrl": "",
+    "etiqueta": "Relato dramatizado",
+    "tamanoMB": 24.8,
+    "duracion": "26 min • 6 escenas",
+    "idiomas": ["Español", "Quechua", "Inglés"],
+    "beneficios": [
+      "Relato histórico dramatizado paso a paso con voces narrativas",
+      "Recorrido guiado alrededor del Obelisco de la Pampa de Quinua",
+      "Escucha fluida sin necesidad de señal móvil en altura"
+    ]
   },
   {
     "id": "audio-3",
     "tipo": "audioguia",
     "titulo": "Audioguía de las Aguas Turquesas de Millpu",
-    "descripcion": "Conoce este maravilloso atractivo natural.",
+    "descripcion": "Conoce este maravilloso atractivo natural, su formación geológica y consejos de conservación en Circamarca.",
     "precio": 2.0,
-    "lugarId": 3
+    "lugarId": 3,
+    "audioUrl": "",
+    "etiqueta": "Naturaleza offline",
+    "tamanoMB": 19.6,
+    "duracion": "18 min • 5 paradas",
+    "idiomas": ["Español", "Quechua"],
+    "beneficios": [
+      "Guía narrada por los miradores y pozas turquesas de Millpu",
+      "Recomendaciones de altitud, clima y horarios de luz ideal",
+      "Reproducción sin señal móvil en el cañón de Circamarca"
+    ]
   },
   {
     "id": "audio-4",
     "tipo": "audioguia",
     "titulo": "Audioguía del Bosque de Puyas de Raimondi",
-    "descripcion": "Descubre la riqueza natural de Titankayocc.",
+    "descripcion": "Descubre la riqueza natural de Titankayocc y el ciclo de vida de la bromelia más grande de los Andes.",
     "precio": 2.0,
-    "lugarId": 4
+    "lugarId": 4,
+    "audioUrl": "",
+    "etiqueta": "Ecoturismo",
+    "tamanoMB": 17.4,
+    "duracion": "16 min • 4 capítulos",
+    "idiomas": ["Español", "Quechua"],
+    "beneficios": [
+      "Explicación botánica e histórica del bosque de Titankayocc",
+      "Puntos recomendados para avistamiento y fotografía responsable",
+      "Disponible 100% sin conexión durante tu recorrido en Vischongo"
+    ]
+  },
+  {
+    "id": "cuponera-huamanga",
+    "tipo": "beneficio",
+    "titulo": "Guía Gastronómica y Cuponera VIP Huamanga",
+    "descripcion": "Cupones QR descargables (10%–20% de descuento) en picanterías tradicionales, talleres de retablo en Santa Ana y cafeterías locales.",
+    "precio": 5.9,
+    "etiqueta": "Cupones QR 10%–20%",
+    "tamanoMB": 12.6,
+    "duracion": "Válido 30 días",
+    "beneficios": [
+      "Cupones QR descargables con 10% a 20% de descuento sin internet",
+      "Picanterías tradicionales de puca picante, mondongo y qapchi",
+      "Talleres de retablo ayacuchano en Santa Ana y cafeterías de especialidad"
+    ]
+  },
+  {
+    "id": "reconstruccion-wari",
+    "tipo": "beneficio",
+    "titulo": "Pack Reconstrucción Histórica: Antes y Ahora",
+    "descripcion": "Fichas visuales comparativas de templos Wari y monumentos coloniales de Huamanga optimizadas para consultar sin conexión.",
+    "precio": 4.5,
+    "etiqueta": "Antes y Ahora",
+    "tamanoMB": 41.2,
+    "duracion": "14 fichas visuales HD",
+    "beneficios": [
+      "Comparativas visuales de templos Wari y casonas virreinales",
+      "Notas históricas y arquitectónicas listas para ver sin señal",
+      "Galería optimizada con vista detallada de cada monumento"
+    ]
+  },
+  {
+    "id": "pase-explorador",
+    "tipo": "pase",
+    "titulo": "Pase Explorador Ayacucho (Todo Incluido)",
+    "descripcion": "Desbloquea todas las audioguías, rutas topográficas, cuponera VIP y asistente de itinerarios por 7 días.",
+    "precio": 14.9,
+    "etiqueta": "Mejor valor • 7 días",
+    "tamanoMB": 141.5,
+    "duracion": "Acceso total por 7 días",
+    "idiomas": ["Español", "Quechua", "Inglés"],
+    "esDestacado": true,
+    "beneficios": [
+      "Todas las audioguías en Español, Quechua e Inglés",
+      "Mapas topográficos GPS sin señal para Wari, Quinua y Millpu",
+      "Cuponera VIP Huamanga con descuentos en picanterías y talleres",
+      "Fichas de reconstrucción histórica y asistente de itinerarios por 7 días"
+    ]
   }
 ]
