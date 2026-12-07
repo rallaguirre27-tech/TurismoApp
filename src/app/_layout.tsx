@@ -41,10 +41,6 @@ export default function RootLayout() {
             />
             <Stack.Screen name="ruta/[id]" options={{ title: "Ruta" }} />
             <Stack.Screen
-              name="comercio/[id]"
-              options={{ title: "Comercio" }}
-            />
-            <Stack.Screen
               name="pago"
               options={{ title: "Modo Offline Premium", presentation: "modal" }}
             />
